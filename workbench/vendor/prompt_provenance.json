@@ -1,0 +1,22 @@
+{
+  "E0": {
+    "source": "experiment_preparation_20261109/dev22_six_methods_t06_20261117/E0/source_snapshot/script_end-to-end_llm_no_study_criteria_v5r.py",
+    "source_sha256": "12255bf0be68216848a59791dccf1cdb8b89376746c538ff2b1463fda41bd53e",
+    "prompt_module_sha256": "adf8bebd67a7bfbbb3de77b8d7609d08b21bcec8ac391edd8cd81595acc313cf"
+  },
+  "E1": {
+    "source": "experiment_preparation_20261109/dev22_six_methods_t06_20261117/E1/source_snapshot/script_end-to-end_llm_study_criteria_v5r.py",
+    "source_sha256": "bdd3b5f2134c26008a9f1659f7f665233d20c90f05ce81cc6f46b5ff7523c036",
+    "prompt_module_sha256": "911747dbf3e5c240bd0866470f75f0aa18e6f12ab53a668ca25698856b4e7f3f"
+  },
+  "H0": {
+    "source": "experiment_preparation_20261109/dev22_six_methods_t06_20261117/H0/source_snapshot/script_2_hybrid_base_no_study_criteria_v5r.py",
+    "source_sha256": "574387d6a1add53ad77f58b77bb8d61b2e1b02a91074b74e5c27a532d317ad1a",
+    "prompt_module_sha256": "7b0d88dbdc6e5c34fbc184a1167ea8a91c30e5b3394c0e0b108e6e855646a8eb"
+  },
+  "H1": {
+    "source": "experiment_preparation_20261109/dev22_six_methods_t06_20261117/H1/source_snapshot/script_2_hybrid_base_study_criteria_v5r.py",
+    "source_sha256": "c95305e6e65db1a4458ece314791b23afbcc3f4ff113b966383f5da14f5711df",
+    "prompt_module_sha256": "b404e53690948ea4e858ecc3d533b769c4ae4a3fed835f3ba00bd42942fb8f33"
+  }
+}

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SPC · 临床文本研究工作台</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<aside class="rail">
+  <a class="brand" href="/" aria-label="SPC工作台"><span class="brand-icon">S</span><span>SPC<span class="brand-small">RESEARCH WORKBENCH</span></span></a>
+  <div class="rail-label">研究空间</div>
+  <button class="nav-item active" id="nav-work"><span>▦</span> 病例分析 <span class="nav-dot"></span></button>
+  <button class="nav-item" id="nav-history"><span>◷</span> 历史批次</button>
+  <button class="nav-item" id="nav-help"><span>ⓘ</span> 使用说明</button>
+  <div class="rail-bottom"><div class="local-icon">⌁</div><strong>在你的电脑上运行</strong><p>临床文本与推理结果<br>保存在本机</p><div class="version">LOCAL EDITION <span id="app-version">v0.2.31</span></div></div>
+</aside>
+<main>
+  <header><div class="breadcrumb">研究工具 <span>/</span> SPC识别</div><div><button type="button" class="quiet" id="language-switch">English</button> <button class="quiet" id="help-button">使用指南 ↗</button></div></header>
+  <section class="page-intro"><div><div class="eyebrow">LONGITUDINAL CLINICAL REASONING</div><h1>从完整病程，到可复核的结论<span>。</span></h1><p>导入纵向临床记录，使用本地模型批量识别第二原发癌，并回到原文核对证据。</p></div><div id="environment" class="connection"><i></i> 检查本地环境</div></section>
+  <div id="external-warning" class="notice warning hidden"></div>
+  <div id="error-banner" class="notice error hidden" role="alert"></div>
+  <section class="setup-grid">
+    <article class="card import-card"><div class="card-title"><span class="step">01</span><h2>导入病例</h2><span class="small-tag">CSV / XLSX</span></div>
+      <label class="dropzone" id="dropzone" tabindex="0"><input type="file" id="file-input" accept=".csv,.xlsx"><span class="upload-icon">↥</span><strong id="file-label">点击选择，或拖入病例文件</strong><span id="file-subtitle">每行一位患者 · 完整病历放在同一个单元格</span><span class="file-button">选择文件</span></label>
+      <div class="import-footer"><span>默认列名：<code>patient_id</code> / <code>timeline_text</code></span><a href="/api/template.csv">下载模板 ↓</a><button class="text-button" id="demo-button">查看交互演示 ↗</button></div>
+      <div id="mapping" class="mapping hidden"><label>患者编号列<select id="id-column"></select></label><label>纵向文本列<select id="text-column"></select></label><label id="sheet-wrap" class="hidden">工作表<select id="sheet-select"></select></label><button class="secondary" id="confirm-import">校验并导入</button></div>
+      <div id="import-summary" class="import-summary hidden"></div>
+    </article>
+    <article class="card config-card"><div class="card-title"><span class="step">02</span><h2>配置分析</h2><button class="text-button" id="refresh-models">↻ 刷新模型</button></div>
+      <div class="model-connection"><label>本机Ollama连接地址<input id="ollama-url" type="text" value="http://127.0.0.1:11434" spellcheck="false"></label><details id="model-connection-details"><summary id="model-connection-summary">正在检测本地模型…</summary><div id="model-connection-list" aria-live="polite"></div></details><p>自动读取该Ollama服务中的模型，无需把模型文件复制到工作台。未出现在列表中请核对 <code>ollama list</code>。</p></div>
+      <div class="form-row"><label>推理配置<strong>C3</strong></label><label>本地推理模型<select id="model-select"><option value="">正在检测Ollama…</option></select></label></div>
+      <details class="advanced" id="run-parameters"><summary>运行参数 <span>温度 · 上下文 · 输出长度</span></summary><div class="advanced-grid"><label>Temperature<input id="temperature" type="number" min="0" max="2" step="0.1" value="0.6"></label><label>Seed<input id="seed" type="number" value="42"></label><label>上下文 token<input id="num-ctx" type="number" min="2048" max="262144" step="1" placeholder="32768"></label><label>输出预留 token<input id="num-predict" type="number" min="128" value="16384"></label><label>单次超时 / 秒<input id="timeout" type="number" min="30" max="3600" value="3600"></label></div><button type="button" id="reset-run-parameters" class="text-button">恢复默认参数</button><p>上下文留空时按阶段模型使用默认值。DeepSeek-R1 32B 默认 131,072。容量核算包含案例内容与输出预留。</p></details>
+      <details class="advanced">
+        <summary>案例库 <span>可选 · 本批次</span></summary>
+        <label class="checkbox"><input id="use-builtin-experience" type="checkbox" checked> 使用本机案例库（当前已保存的版本）</label>
+        <button id="manage-case-library" class="text-button" type="button">查看 / 管理案例库</button>
+      </details>
+      <div class="run-bar"><span id="run-hint">先导入病例，并选择本地模型</span><button id="run-button" class="primary" disabled>开始分析 <span>→</span></button></div>
+    </article>
+  </section>
+  <section class="results-header"><div><div class="eyebrow">CASE EXPLORER</div><h2>病例结果 <span id="case-count">0</span></h2></div><div class="result-actions"><button class="secondary" id="pause-button" disabled>暂停批次</button><button class="secondary hidden" id="resume-button">继续批次</button><button class="secondary" id="export-button" disabled>↓ 导出CSV</button><button class="quiet" id="audit-button" disabled>完整记录</button></div></section>
+  <section id="progress-panel" class="progress-panel hidden"><div class="progress-copy"><strong id="progress-title">等待开始</strong><span id="progress-count"></span></div><progress id="progress-bar" max="100" value="0"></progress><div id="progress-stage"></div></section>
+  <section class="stats"><div><span class="stat-mark all"></span><span>病例总数</span><strong id="stat-total">0</strong></div><div><span class="stat-mark positive"></span><span>SPC</span><strong id="stat-positive">—</strong></div><div><span class="stat-mark negative"></span><span>非SPC</span><strong id="stat-negative">—</strong></div><div><span class="stat-mark review"></span><span title="包括引用未完成、模型要求复核和推理失败，不是纯技术失败数">需人工核查</span><strong id="stat-review">—</strong></div></section>
+  <section class="explorer card">
+    <div class="table-pane"><div class="table-toolbar"><div class="search-wrap"><span>⌕</span><input id="search" type="search" placeholder="搜索患者编号或判断理由" aria-label="搜索病例"></div><select id="filter" aria-label="筛选结果"><option value="all">全部病例</option><option value="positive">SPC</option><option value="negative">非SPC</option><option value="review">待复核</option><option value="failure">推理失败 / 引用未完成</option></select></div>
+      <div class="table-scroll"><table><thead><tr><th>患者编号</th><th>SPC结论 / 类型</th><th>证据来源</th><th>原文 / 输入字符数</th><th>输入完整性</th><th>判断理由</th></tr></thead><tbody id="case-rows"></tbody></table><div id="empty-state" class="empty-state"><span>▤</span><strong>让每个结论都有迹可循</strong><p>导入病例后，在这里查看逐例结果。<br>点击证据来源，原文将滚动到对应位置。</p></div></div>
+    </div>
+    <aside class="detail-pane"><div class="detail-top"><div><span class="eyebrow">SOURCE REVIEW</span><h3 id="detail-title">临床原文与证据</h3></div><span class="small-tag" id="detail-length">等待选择</span></div><div class="detail-tabs"><button class="selected" data-tab="source">纵向临床文本</button><button data-tab="assessment">结论与事件</button><button data-tab="integrity">运行与输入核验</button></div><div id="detail-source" class="detail-content"><div class="detail-placeholder">选择左侧病例，查看完整病程。</div></div><div id="detail-assessment" class="detail-content hidden"></div><div id="detail-integrity" class="detail-content hidden"></div><div class="detail-footer"><span class="legend-swatch rule-clue" aria-hidden="true"></span>原文引用</div></aside>
+  </section>
+  <footer class="page-footer"><span>SPC Research Workbench</span><span>失败病例单独记录，不计作非SPC · 原始文本始终保留</span></footer>
+</main>
+<dialog id="guide"><div class="guide-head"><span class="brand-icon">S</span><button id="close-guide" class="quiet" aria-label="关闭说明">✕</button></div><div class="eyebrow">WELCOME TO YOUR LOCAL WORKSPACE</div><h2>开始之前，准备好这三件事。</h2><p class="guide-lead">一份按患者整理的病历文件、一个本地模型，以及适合模型的运行环境。</p><div class="guide-sections"><section><h3><b>01</b> 文件与纵向文本</h3><p>支持CSV（UTF-8、GBK及带BOM的UTF-16/32）和XLSX。默认两列：<code>patient_id</code>、<code>timeline_text</code>。每位患者一行，编号唯一且非空，完整病历放在一个单元格内；也可在导入后映射其他列名。</p><pre id="guide-example">【2023-09-15】
+来源：clinical
+内容：食管占位，性质待查。
+
+【2023-09-19】
+来源：pathology
+内容：食管活检查见鳞状细胞癌。</pre><pre id="guide-example-en" hidden>[2023-09-15]
+Source: clinical
+Note: Esophageal mass, nature undetermined.
+
+[2023-09-19]
+Source: pathology
+Note: Esophageal biopsy showed squamous cell carcinoma.</pre><p>按日期顺序整理，保留病理、影像、既往肿瘤史、治疗过程及“考虑”“未见”等原始表述。请使用脱敏编号。Excel单元格存在字符上限，超长病历优先使用CSV。</p><a href="/api/template.csv">下载CSV示例 ↓</a> <a href="/api/template.xlsx">下载XLSX示例 ↓</a></section><section><h3><b>02</b> 软件与模型</h3><p>先安装并启动Ollama，再下载本地文本生成模型，例如通过终端执行 <code>ollama pull deepseek-r1:32b</code>。请按电脑资源选择模型。本程序连接默认的 <code>http://127.0.0.1:11434</code>，自动读取Ollama已有模型，不自动下载大文件。无需复制模型到工作台目录。</p><p>首次连接：①打开Ollama应用，或在终端运行 <code>ollama serve</code>；②运行 <code>ollama list</code> 确认模型已下载；③在工作台点击“刷新模型”。默认地址不同，可在“本机Ollama连接地址”中修改。检测详情会显示所有模型及不能选择的原因。</p><p>Gemma4等新模型使用Ollama原生模板连接，要求Ollama 0.40.16+。有些新模型仍需要适配；“已下载”和“当前版本可调用”会分别显示。直接下载的GGUF或safetensors文件还需按Ollama说明导入。</p><p>当前为源码版，需要Python 3.10+。XLSX读取另需openpyxl；CSV和界面使用Python标准库，无需安装前端工具。以后如制作独立安装包，可随程序附带Python环境。</p><p class="inline-status" id="guide-environment">正在检查环境…</p></section><section><h3><b>03</b> 配置与结果含义</h3><p>首版面向Apple芯片Mac。macOS 14+是Ollama当前的系统要求。16GB可试用小型量化模型，32GB优先考虑14B，64GB及以上更适合32B及长病历；这些是初步建议，并非已验证的最低配置，实际取决于量化和上下文长度。</p><p>程序分别显示原始字符数、实际发送字符数、各阶段token用量及是否完整读取。超出容量会阻止该阶段，不自动截断。保守容量预检与精确token核验会分别标注。Gemma4等原生模板模型会显示“无法核验”，表示完整原文已发送但实际输入未精确核对；不能将其理解为已确认未截断。</p><p>A/B/C表示诊断证据来源，不代表SPC结论的确定性。蓝色原文引用由工作台从病历定位，供人工核对。</p><p>新批次使用 C3。勾选使用本机案例库时，同时开启判定前原发肿瘤盘点。</p></section></div><div class="guide-bottom"><label class="checkbox"><input type="checkbox" id="hide-guide">下次启动不再显示</label><button class="primary" id="enter-app">进入工作台 →</button></div></dialog>
+<dialog id="history-dialog"><div class="card-title"><h2>历史批次</h2><button id="close-history" class="quiet">✕</button></div><p class="muted">结果按批次保存在本机。关闭页面后，后台仍会继续运行；关闭程序后可恢复未完成病例。</p><p id="history-error" class="review-error" role="alert"></p><button id="toggle-deleted-history" class="text-button" type="button">查看已删除批次</button><button id="refresh-history" class="text-button" type="button">刷新列表</button><p class="muted">删除先移入本机已删除区，可恢复；在已删除区可将单批次移到系统废纸篓，移出后不能在工作台中恢复。若移动失败，可点“显示文件夹位置”，手动将选中的批次文件夹移到废纸篓，再刷新列表。已入库案例保留。</p><section id="history-location" class="history-location hidden" aria-label="批次文件夹位置"><strong id="history-location-title"></strong><p id="history-location-status" role="status"></p><label>完整文件夹路径<input id="history-folder-path" type="text" readonly spellcheck="false"></label><button id="copy-history-path" class="secondary" type="button">复制路径</button><p>手动前往：打开访达 → 按 Command+Shift+G → 粘贴路径 → 回车。确认进入的是该批次文件夹后，按 Command+↑ 回到上一层，再将该批次文件夹移到废纸篓。完成后回这里点击“刷新列表”。</p></section><div id="history-list"></div></dialog>
+<dialog id="review-dialog">
+  <form id="review-form">
+    <div class="card-title"><h2>人工复核 <span id="review-case-id"></span></h2><button type="button" id="close-review" class="quiet" aria-label="关闭复核">✕</button></div>
+    <div class="review-layout">
+      <section class="review-evidence">
+        <label for="review-purpose">原文标注类别</label>
+        <div class="review-controls"><select id="review-purpose"><option value="diagnosis">诊断依据</option><option value="independence">独立性依据</option><option value="context">其他线索</option></select>
+          <button type="button" id="review-mark" class="secondary">标注选中文字</button></div>
+        <p class="muted">在下方原文选中文字，再点标注。</p>
+        <div id="review-source" class="review-source" tabindex="0" aria-label="可选中标注的原文"></div>
+        <ul id="review-marks" class="review-marks" aria-label="本次标注列表"></ul>
+      </section>
+      <section class="review-fields">
+        <label>最终结论<select id="review-decision" required><option value="">请选择</option><option value="spc">SPC</option><option value="negative">非 SPC</option></select></label>
+        <label id="review-type-row" class="hidden">SPC 类型<select id="review-type"><option value="3">时序未定</option><option value="1">异时性</option><option value="2">同时性</option></select></label>
+        <label>证据等级<select id="review-grade"><option value="">待核定</option><option>A</option><option>B</option><option>C</option></select></label>
+        <label>判断理由<textarea id="review-reason" rows="4" maxlength="4000" required></textarea></label>
+        <label class="checkbox"><input id="review-publish" type="checkbox"> 加入案例库，供后续批次参考</label>
+        <div id="review-card-fields" class="review-fields hidden">
+          <label>关联经验<select id="review-link"><option value="">新增经验</option></select></label>
+          <label>检索关键词（用逗号隔开）<input id="review-keywords" type="text"></label>
+          <label>共同线索（逗号分隔）<input id="review-co"></label><label>检索范围<select id="review-scope"><option value="local">同一记录，相距180字以内</option><option value="patient">全程病历</option></select></label>
+          <label>可复用的纠错要点<textarea id="review-lesson" rows="3" maxlength="1200"></textarea></label>
+        </div>
+        <p id="review-error" class="review-error" role="alert"></p>
+        <button type="submit" id="save-review" class="primary">保存人工复核</button>
+      </section>
+    </div>
+  </form>
+</dialog>
+<dialog id="case-library-dialog">
+  <div class="card-title"><h2>案例库 <span id="case-library-count"></span></h2><button id="library-language-switch" type="button" class="quiet">English</button><button id="close-case-library" type="button" class="quiet">✕</button></div>
+  <p class="muted">修改后从新批次开始使用；已有批次按当时的案例内容保留。</p>
+  <div class="library-toolbar"><input id="case-library-search" type="search" placeholder="搜索案例、病例编号或关键词" aria-label="搜索案例"><button id="new-library-case" type="button" class="secondary">新增案例</button><button id="refresh-case-library" type="button" class="text-button">刷新</button></div>
+  <p id="card-translation" class="muted" role="status"></p><button type="button" class="quiet hidden" id="translate-card">翻译此案例</button><p id="case-library-error" class="review-error" role="alert"></p>
+  <div class="library-layout"><div id="case-library-list" class="library-list"></div>
+    <form id="case-library-form" class="library-form">
+      <h3 id="case-library-editor-title">案例详情</h3>
+      <label>案例编号<input id="library-case-id" type="text" readonly></label>
+      <label>经验标题<input id="memory-title" maxlength="100"></label><label>共同线索（逗号分隔）<input id="memory-cues"></label><label>匹配范围<select id="memory-scope"><option value="local">同一日期记录，相距180字以内</option><option value="patient">全程病历</option></select></label><div id="memory-sources"></div>
+      <label>来源病例编号<input id="library-source-case" type="text" maxlength="64"></label>
+      <label>检索关键词（用逗号分隔）<input id="library-keywords" type="text" required></label>
+      <label>复核摘要（仅供医生追溯）<textarea id="library-summary" rows="5" maxlength="1200"></textarea></label>
+      <label>参考处理方式 / 判定边界<textarea id="library-lesson" rows="6" maxlength="1200" required></textarea></label>
+      <div class="library-actions"><button id="save-library-case" type="submit" class="primary">保存案例</button><button id="delete-library-case" type="button" class="quiet danger" disabled>删除案例</button><button id="view-library-source" type="button" class="text-button" disabled>查看原病例</button></div>
+    </form>
+  </div>
+</dialog>
+<dialog id="csv-dialog"><form id="csv-form"><div class="card-title"><h2>导出 CSV</h2><button type="button" class="quiet" id="csv-cancel" aria-label="取消">✕</button></div><label>文件名<input id="csv-filename" required maxlength="120"></label><button class="primary" type="submit">下载 CSV</button><p id="csv-error" class="review-error" role="alert"></p></form></dialog>
+<div id="toast" class="toast hidden" role="status"></div><script src="/i18n.js"></script><script src="/app.js"></script>
+</body></html>

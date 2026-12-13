@@ -1,0 +1,68 @@
+{
+  "E0": {
+    "version": "v5r",
+    "source": "script_end-to-end_llm_no_study_criteria_v5r.py",
+    "sha256": "12255bf0be68216848a59791dccf1cdb8b89376746c538ff2b1463fda41bd53e",
+    "adapter_version": "1"
+  },
+  "E1": {
+    "version": "v5r",
+    "source": "script_end-to-end_llm_study_criteria_v5r.py",
+    "sha256": "bdd3b5f2134c26008a9f1659f7f665233d20c90f05ce81cc6f46b5ff7523c036",
+    "adapter_version": "1"
+  },
+  "H0": {
+    "version": "v5r",
+    "source": "script_2_hybrid_base_no_study_criteria_v5r.py",
+    "sha256": "574387d6a1add53ad77f58b77bb8d61b2e1b02a91074b74e5c27a532d317ad1a",
+    "adapter_version": "4",
+    "h0_runtime_sha256": "b090ff5791960342a2492bc988524421bea1d3aee074b75dd89264df2c1e6f4a",
+    "normalization_sha256": "374f1f13f094e43110bc79ceeb1f8cf1d51639ed20bd04cbd3f07fa3d1efaac6"
+  },
+  "H1": {
+    "version": "v5r",
+    "source": "script_2_hybrid_base_study_criteria_v5r.py",
+    "sha256": "c95305e6e65db1a4458ece314791b23afbcc3f4ff113b966383f5da14f5711df",
+    "adapter_version": "3",
+    "h0_runtime_sha256": "b090ff5791960342a2492bc988524421bea1d3aee074b75dd89264df2c1e6f4a",
+    "normalization_sha256": "374f1f13f094e43110bc79ceeb1f8cf1d51639ed20bd04cbd3f07fa3d1efaac6"
+  },
+  "ITERATIVE": {
+    "version": "v1.1.0",
+    "source": "script_5_hybrid_iterative_study_criteria_no_s3_v5r__v1_1_0.py",
+    "sha256": "5f05ce44e705cc7edce1f8630e06bed7d684840f1b629ab3d9a2a94717041d49",
+    "adapter_version": "2",
+    "mechanism_sha256": "8dab8a54e6cb54e23bb91d52068c00be3bbad75018071b267404f3f989457319",
+    "normalization_sha256": "374f1f13f094e43110bc79ceeb1f8cf1d51639ed20bd04cbd3f07fa3d1efaac6"
+  },
+  "TIMELINE_V2": {
+    "version": "v2.2.1",
+    "source": "script_timeline_reasoning__v2_2_1.py",
+    "sha256": "e6015afcf7a7969e76543a7b6f439d0c9cbdbdbba9f346f5d876f6e06dad931e",
+    "adapter_version": "6",
+    "without_override": {
+      "version": "v2.2.0",
+      "source": "script_timeline_reasoning__v2_2_0.py",
+      "sha256": "a4732f973301c2a79a00004243141906d122c2cb44cea4eb67d6e34430fd0a30",
+      "adapter_version": "6"
+    },
+    "timeline_output_sha256": "930b7a11e815b0f3cbb8e20c41458712c5454e7ab28ec905f2b763fb94cb2b3e"
+  },
+  "TIMELINE": {
+    "version": "v4.2.6",
+    "source": "script_timeline_single_call__v4_2_6.py",
+    "sha256": "2b5fc1b246076f13a83e5ac53cdbe2cdec840e13c2693f784e8543fdc868cc35",
+    "adapter_version": "8",
+    "companions": {
+      "timeline_shared.py": "3951ea72189ac1caefd6fe356853a88cd670bc38a88282140d770b71a0be3d7f"
+    },
+    "single_call_runtime_sha256": "738676bd731c02591e395610889af7b65a710d1c52f2fd63384a52b16ebf1ca1"
+  },
+  "RULE_BASED": {
+    "version": "v5r",
+    "source": "script_rule-based_spc_v5r.py",
+    "sha256": "201e3ff27b02168e4f88eb69c65801dbde75377154b077ff696c078024047ee1",
+    "adapter_version": "1",
+    "regex_mechanism_sha256": "5e42e7c1359995e330739792f4fb0354ffea35cf09e116d53e5c62ad7112fa1b"
+  }
+}

@@ -216,3 +216,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local SPC data and runs
+LOCAL_DATA_PRIVATE/
+LOCAL_RESULTS_PRIVATE/

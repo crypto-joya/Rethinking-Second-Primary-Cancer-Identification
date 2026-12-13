@@ -1,0 +1,2 @@
+# Only needed for .xlsx import/export. CSV and the UI use the standard library.
+openpyxl>=3.1,<4
