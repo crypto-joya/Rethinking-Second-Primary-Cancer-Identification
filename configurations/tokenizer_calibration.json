@@ -1,0 +1,53 @@
+{
+  "checks": [
+    {
+      "stage": "chronological_R0001",
+      "counted": 2593,
+      "provider": 2593,
+      "matches": true
+    },
+    {
+      "stage": "classification",
+      "counted": 1458,
+      "provider": 1458,
+      "matches": true
+    },
+    {
+      "stage": "chronological_R0001",
+      "counted": 2857,
+      "provider": 2857,
+      "matches": true
+    },
+    {
+      "stage": "classification",
+      "counted": 2487,
+      "provider": 2487,
+      "matches": true
+    },
+    {
+      "stage": "chronological_R0001",
+      "counted": 4538,
+      "provider": 4538,
+      "matches": true
+    },
+    {
+      "stage": "chronological_R0001",
+      "counted": 4014,
+      "provider": 4014,
+      "matches": true
+    },
+    {
+      "stage": "classification",
+      "counted": 2873,
+      "provider": 2873,
+      "matches": true
+    },
+    {
+      "stage": "chronological_R0001",
+      "counted": 3596,
+      "provider": 3596,
+      "matches": true
+    }
+  ],
+  "all_match": true
+}
