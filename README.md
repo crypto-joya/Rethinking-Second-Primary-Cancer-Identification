@@ -1,11 +1,4 @@
 # Rethinking-Second-Primary-Cancer-Identification
-
-## Manuscript resources
-
-- [C1–C7 standalone configuration scripts](configurations/README.md)
-- [SPC Workbench v0.3.30](workbench/README.md)
-- [Legacy experiment documentation in English](E-readme.md)
-
 Three architectures were evaluated: (1) a rule-based architecture using pattern matching and heuristic rules; (2) an end-to-end LLM performing direct identification; (3) a hybrid framework that encompassed structured extraction component and reasoning component, with LLMs and rules. 
 
 # git_SPC_LLM
